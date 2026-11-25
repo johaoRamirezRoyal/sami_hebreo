@@ -276,6 +276,26 @@ class ModeloBiblioteca extends conexion
 
 
 
+    public static function mostrarEjemplaresCategoriaModel($categoria, $subcategoria)
+    {
+        $cnx    = conexion::singleton_conexion();
+        $cmdsql = "SELECT be.* FROM biblioteca_ejemplares be
+                INNER JOIN biblioteca_libros bl ON bl.id = be.id_libro
+                WHERE bl.activo = 1 AND be.estado NOT IN(4) AND bl.id_categoria = :categoria"
+            . ($subcategoria ? " AND bl.id_subcategoria = :subcategoria" : "")
+            . " ORDER BY bl.titulo, be.id;";
+        try {
+            $preparado = $cnx->preparar($cmdsql);
+            $preparado->bindParam(':categoria', $categoria);
+            if ($subcategoria) {
+                $preparado->bindParam(':subcategoria', $subcategoria);
+            }
+            return $preparado->execute() ? $preparado->fetchAll() : false;
+        } catch (PDOException $e) {
+            print "Error!: " . $e->getMessage();
+        }
+    }
+
     public static function mostrarEjemplaresModel($id)
 
     {
@@ -600,7 +620,7 @@ class ModeloBiblioteca extends conexion
 
                 LEFT JOIN biblioteca_subcategoria bs ON bs.id = bl.id_subcategoria
 
-                WHERE bl.activo = 1 AND CONCAT(bl.titulo, ' ', bl.autor, ' ', bl.editorial, ' ', bc.nombre, ' ') LIKE '%" . $datos['buscar'] . "%'" . " " . $datos['categoria'] . " ". $datos['subcategoria'] . ";";
+                WHERE bl.activo = 1 AND CONCAT_WS(' ', bl.titulo, bl.autor, bl.editorial, bc.nombre) LIKE '%" . $datos['buscar'] . "%'" . " " . $datos['categoria'] . " ". $datos['subcategoria'] . ";";
 
         try {
 

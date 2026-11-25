@@ -29,16 +29,19 @@ if (empty($_SESSION['rol'])) {
 require_once VISTA_PATH . 'cabeza.php';
 $instancia = ControlBiblioteca::singleton_biblioteca();
 
-// Solo continuar si viene el parámetro libro
-if (!isset($_GET['libro'])) {
+// Por libro (?libro=) o por categoría (?categoria=&subcategoria=)
+if (isset($_GET['categoria'])) {
+    $datos_libro      = array('titulo' => 'Categoria');
+    $datos_ejemplares = $instancia->mostrarEjemplaresCategoriaControl($_GET['categoria'], $_GET['subcategoria'] ?? 0);
+} elseif (isset($_GET['libro'])) {
+    $id_libro         = base64_decode($_GET['libro']);
+    $datos_libro      = $instancia->mostrarInformacionLibroControl($id_libro);
+    $datos_ejemplares = $instancia->mostrarEjemplaresControl($id_libro);
+} else {
     echo '<div class="container p-4">Parámetro de libro faltante.</div>';
     include_once VISTA_PATH . 'script_and_final.php';
     exit();
 }
-
-$id_libro         = base64_decode($_GET['libro']);
-$datos_libro      = $instancia->mostrarInformacionLibroControl($id_libro);
-$datos_ejemplares = $instancia->mostrarEjemplaresControl($id_libro);
 
 $generator = new Picqer\Barcode\BarcodeGeneratorPNG();
 

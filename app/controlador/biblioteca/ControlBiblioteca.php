@@ -195,6 +195,12 @@ class ControlBiblioteca
         return $mostrar;
     }
 
+    public function mostrarEjemplaresCategoriaControl($categoria, $subcategoria)
+    {
+        $consulta = ModeloBiblioteca::comandoSQL();
+        return ModeloBiblioteca::mostrarEjemplaresCategoriaModel((int) $categoria, (int) $subcategoria);
+    }
+
     public function mostrarEjemplaresControl($id)
     {
         $consulta = ModeloBiblioteca::comandoSQL();
@@ -218,8 +224,8 @@ class ControlBiblioteca
 
     public function buscarLibrosControl($datos)
     {
-        $categoria    = (!empty($datos['categoria'])) ? ' AND bl.id_categoria = ' . $datos['categoria'] : '';
-        $subcategoria = (!empty($datos['subcategoria'])) ? ' AND bl.id_subcategoria = ' . $datos['subcategoria'] : '';
+        $categoria    = (!empty($datos['categoria'])) ? ' AND bl.id_categoria = ' . (int) $datos['categoria'] : '';
+        $subcategoria = (!empty($datos['subcategoria'])) ? ' AND bl.id_subcategoria = ' . (int) $datos['subcategoria'] : '';
 
         $datos = array('categoria' => $categoria, 'subcategoria' => $subcategoria, 'buscar' => $datos['buscar']);
 

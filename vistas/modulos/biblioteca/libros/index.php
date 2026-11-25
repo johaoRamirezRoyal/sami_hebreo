@@ -53,7 +53,16 @@ if (!$permisos) {
 					</a>
 				</div>
 				<div class="card-body">
-					<form method="POST">
+					<?php if (!empty($_POST['categoria'])) { ?>
+							<div class="text-right mb-2">
+								<a href="<?=BASE_URL?>imprimir/biblioteca/codigosHtml?categoria=<?=(int) $_POST['categoria']?>&subcategoria=<?=(int) ($_POST['subcategoria'] ?? 0)?>" target="_blank" class="btn btn-secondary btn-sm">
+									<i class="fa fa-print"></i>
+									&nbsp;
+									Imprimir codigos de la categoria
+								</a>
+							</div>
+						<?php } ?>
+						<form method="POST">
 						<div class="row">
 							<div class="col-lg-4 form-group">
 								<select class="form-control" name="categoria" id="categoria" data-tooltip="tooltip" title="Categoria">
@@ -63,12 +72,12 @@ if (!$permisos) {
 										$id_categoria  = $categoria['id'];
 										$nom_categoria = $categoria['nombre'];
 										?>
-										<option value="<?=$id_categoria?>"><?=$nom_categoria?></option>
+										<option value="<?=$id_categoria?>" <?=(($_POST['categoria'] ?? '') == $id_categoria) ? 'selected' : ''?>><?=$nom_categoria?></option>
 									<?php }?>
 								</select>
 							</div>
 							<div class="col-lg-4 form-group">
-								<select class="form-control" name="subcategoria" id="subcategoria" data-tooltip="tooltip" title="Sub-ategoria">
+								<select class="form-control" name="subcategoria" id="subcategoria" data-sel="<?=(int) ($_POST['subcategoria'] ?? 0)?>" data-tooltip="tooltip" title="Sub-ategoria">
 								</select>
 							</div>
 							<div class="form-group col-lg-4">
@@ -167,3 +176,4 @@ if (!$permisos) {
 include_once VISTA_PATH . 'script_and_final.php';
 ?>
 <script src="<?=PUBLIC_PATH?>js/biblioteca/funcionesBiblioteca.js"></script>
+<script>$(function () { if ($('#categoria').val()) $('#categoria').trigger('change'); });</script>
