@@ -17,11 +17,13 @@ require_once CONTROL_PATH . 'proveedor' . DS . 'ControlProveedor.php';
 
 $instancia = ControlProveedor::singleton_proveedor();
 
-if (isset($_POST['buscar'])) {
-	$datos_proveedor = $instancia->buscarProveedorControl($_POST['buscar']);
-} else {
-	$datos_proveedor = $instancia->mostrarProveedoresControl();
-}
+$filtros = array(
+	'buscar' => $_GET['buscar'] ?? '',
+	'desde'  => $_GET['desde'] ?? '',
+	'hasta'  => $_GET['hasta'] ?? '',
+	'estado' => $_GET['estado'] ?? '',
+);
+$datos_proveedor = $instancia->filtrarProveedoresControl($filtros);
 
 $permisos = $instancia_permiso->permisosUsuarioControl(47, $perfil_log);
 if (!$permisos) {
@@ -54,21 +56,35 @@ $promedio_evaluados = (count($evaluados_anio) > 0) ? array_sum(array_column($eva
 					</div>
 				</div>
 				<div class="card-body">
-					<form method="POST">
+					<form method="GET">
 						<div class="row">
-							<div class="col-lg-8 form-inline">
+							<div class="col-lg-3 form-group">
+								<label class="small font-weight-bold">Buscar</label>
+								<input type="text" class="form-control" name="buscar" value="<?=htmlspecialchars($filtros['buscar'])?>" placeholder="Nombre, NIT, ciudad, contacto...">
 							</div>
-							<div class="col-lg-4 form-group">
-								<div class="input-group">
-									<input type="text" class="form-control filtro" placeholder="Buscar" aria-describedby="basic-addon2" name="buscar"data-tooltip="tooltip" data-trigger="focus" data-placement="top" title="Presione ENTER para buscar">
-									<div class="input-group-append">
-										<button class="btn btn-hebreo btn-sm" type="submit">
-											<i class="fa fa-search"></i>
-											&nbsp;
-											Buscar
-										</button>
-									</div>
-								</div>
+							<div class="col-lg-2 form-group">
+								<label class="small font-weight-bold">Ingreso desde</label>
+								<input type="date" class="form-control" name="desde" value="<?=htmlspecialchars($filtros['desde'])?>">
+							</div>
+							<div class="col-lg-2 form-group">
+								<label class="small font-weight-bold">Ingreso hasta</label>
+								<input type="date" class="form-control" name="hasta" value="<?=htmlspecialchars($filtros['hasta'])?>">
+							</div>
+							<div class="col-lg-2 form-group">
+								<label class="small font-weight-bold">Evaluación <?=date('Y')?></label>
+								<select name="estado" class="form-control">
+									<option value="">Todos</option>
+									<option value="evaluado" <?=($filtros['estado'] == 'evaluado') ? 'selected' : ''?>>Evaluados</option>
+									<option value="pendiente" <?=($filtros['estado'] == 'pendiente') ? 'selected' : ''?>>Pendientes</option>
+								</select>
+							</div>
+							<div class="col-lg-3 form-group d-flex align-items-end">
+								<button class="btn btn-hebreo btn-sm mr-2" type="submit">
+									<i class="fa fa-search"></i> Filtrar
+								</button>
+								<a href="<?=BASE_URL?>imprimir/proveedor/exportarProveedores?<?=http_build_query($filtros)?>" target="_blank" class="btn btn-success btn-sm">
+									<i class="fas fa-file-excel"></i> Exportar Excel
+								</a>
 							</div>
 						</div>
 					</form>

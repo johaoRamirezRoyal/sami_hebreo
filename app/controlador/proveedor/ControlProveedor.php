@@ -66,6 +66,45 @@ class ControlProveedor
         return $mostrar;
     }
 
+    // Filtros compartidos por el listado y la exportación a Excel.
+    // $f: buscar, desde, hasta (fecha_ingreso), estado ('evaluado'|'pendiente')
+    // Devuelve cada proveedor con la clave extra 'estado_eval' (texto) ya calculada.
+    public function filtrarProveedoresControl($f)
+    {
+        $lista  = $this->mostrarProveedoresControl() ?: array();
+        $buscar = mb_strtolower(trim($f['buscar'] ?? ''));
+        $desde  = $f['desde'] ?? '';
+        $hasta  = $f['hasta'] ?? '';
+        $estado = $f['estado'] ?? '';
+        $salida = array();
+
+        foreach ($lista as $p) {
+            $fecha = substr($p['fecha_ingreso'], 0, 10);
+            if ($desde !== '' && $fecha < $desde) {
+                continue;
+            }
+            if ($hasta !== '' && $fecha > $hasta) {
+                continue;
+            }
+            if ($buscar !== '') {
+                $texto = mb_strtolower(implode(' ', array($p['razon_social'], $p['num_identificacion'], $p['correo'], $p['direccion'], $p['ciudad'], $p['contacto'], $p['detalle_producto'])));
+                if (strpos($texto, $buscar) === false) {
+                    continue;
+                }
+            }
+            $eval = ModeloProovedor::validarEvaluacionProveedorModel($p['id_proveedor']);
+            if ($estado === 'evaluado' && !$eval) {
+                continue;
+            }
+            if ($estado === 'pendiente' && $eval) {
+                continue;
+            }
+            $p['estado_eval'] = $eval ? 'Evaluado - ' . round($eval['total'], 2) : 'Pendiente';
+            $salida[] = $p;
+        }
+        return $salida;
+    }
+
     public function buscarProveedorControl($buscar)
     {
         $comando = ModeloProovedor::comandoSQL();
