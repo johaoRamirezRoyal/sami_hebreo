@@ -620,7 +620,7 @@ class ModeloBiblioteca extends conexion
 
                 LEFT JOIN biblioteca_subcategoria bs ON bs.id = bl.id_subcategoria
 
-                WHERE bl.activo = 1 AND CONCAT_WS(' ', bl.titulo, bl.autor, bl.editorial, bc.nombre) LIKE '%" . $datos['buscar'] . "%'" . " " . $datos['categoria'] . " ". $datos['subcategoria'] . ";";
+                WHERE bl.activo = 1 AND (CONCAT_WS(' ', bl.titulo, bl.autor, bl.editorial, bc.nombre) LIKE '%" . $datos['buscar'] . "%' OR EXISTS (SELECT 1 FROM biblioteca_ejemplares be WHERE be.id_libro = bl.id AND be.codigo LIKE '%" . $datos['buscar'] . "%'))" . " " . $datos['categoria'] . " ". $datos['subcategoria'] . ";";
 
         try {
 
