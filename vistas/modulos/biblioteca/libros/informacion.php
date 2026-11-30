@@ -30,9 +30,13 @@ include_once VISTA_PATH . 'navegacion.php';
 
 require_once CONTROL_PATH . 'biblioteca' . DS . 'ControlBiblioteca.php';
 
+require_once CONTROL_PATH . 'usuarios' . DS . 'ControlUsuarios.php';
+
 
 
 $instancia = ControlBiblioteca::singleton_biblioteca();
+
+$instancia_usuarios = ControlUsuarios::singleton_usuarios();
 
 
 
@@ -63,6 +67,10 @@ if (isset($_GET['libro'])) {
 	$datos_ejemplares    = $instancia->mostrarEjemplaresControl($id_libro);
 
 	$cantidad_ejemplares = $instancia->cantidadEjemplaresDisponiblesPrestadosLibroControl($id_libro);
+
+	$datos_usuarios      = $instancia_usuarios->mostrarTodosUsuariosControl();
+
+	$permiso_prestar     = $instancia_permiso->permisosUsuarioControl(49, $perfil_log);
 
 
 
@@ -406,6 +414,20 @@ if (isset($_GET['libro'])) {
 
 													</a>
 
+													<?php if ($estado == 1 && $permiso_prestar) { ?>
+
+														<button type="button" class="btn btn-primary btn-sm btn_prestar" data-toggle="modal" data-target="#prestar_ejemplar" data-id="<?=$id_ejem?>" data-codigo="<?=$codigo?>">
+
+															<i class="fas fa-hourglass-end"></i>
+
+															&nbsp;
+
+															Prestar
+
+														</button>
+
+													<?php } ?>
+
 												</td>
 
 											</tr>
@@ -523,6 +545,69 @@ if (isset($_GET['libro'])) {
 	</div>
 
 
+	<!-- Modal prestar ejemplar -->
+
+	<div class="modal fade" id="prestar_ejemplar" tabindex="-1" role="dialog" aria-hidden="true">
+		<div class="modal-dialog modal-lg" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title text-primary font-weight-bold">Realizar Prestamo</h5>
+				</div>
+				<div class="modal-body">
+					<form method="POST">
+						<input type="hidden" name="id_log" value="<?=$id_log?>">
+						<input type="hidden" name="ejemplar" id="prestar_ejemplar_id">
+						<div class="row p-2">
+							<div class="col-lg-6 form-group">
+								<label class="font-weight-bold">Libro</label>
+								<input type="text" disabled value="<?=$datos_libro['titulo']?>" class="form-control">
+							</div>
+							<div class="col-lg-6 form-group">
+								<label class="font-weight-bold">Libro - # Ejemplar</label>
+								<input type="text" disabled id="prestar_ejemplar_codigo" class="form-control">
+							</div>
+							<div class="col-lg-6 form-group">
+								<label class="font-weight-bold">Usuario <span class="text-danger">*</span></label>
+								<select name="usuario" class="form-control" required>
+									<option value="" selected>Seleccione una opcion...</option>
+									<?php foreach ($datos_usuarios as $usuario) { ?>
+										<option value="<?=$usuario['id_user']?>"><?=$usuario['nombre'] . ' ' . $usuario['apellido']?></option>
+									<?php } ?>
+								</select>
+							</div>
+							<div class="col-lg-6 form-group">
+								<label class="font-weight-bold">Fecha Prestamo <span class="text-danger">*</span></label>
+								<input type="date" name="fecha_prestamo" value="<?=date('Y-m-d')?>" class="form-control" required>
+							</div>
+							<div class="col-lg-6 form-group">
+								<label class="font-weight-bold">Fecha Devolucion <span class="text-danger">*</span></label>
+								<input type="date" name="fecha_devolucion" class="form-control" required>
+							</div>
+							<div class="col-lg-12 form-group">
+								<label class="font-weight-bold">Observacion</label>
+								<textarea class="form-control" rows="5" name="observacion"></textarea>
+							</div>
+							<div class="col-lg-12 form-group text-right mt-2">
+								<button class="btn btn-danger btn-sm" type="button" data-dismiss="modal">
+									<i class="fa fa-times"></i>
+									&nbsp;
+									Cancelar
+								</button>
+								<button class="btn btn-primary btn-sm" type="submit">
+									<i class="fas fa-hourglass-end"></i>
+									&nbsp;
+									Prestar Libro
+								</button>
+							</div>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+
+
+
 		<!-- Modal eliminar libro-->
 
 	<div class="modal fade" id="eliminar_libro" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
@@ -627,6 +712,12 @@ if (isset($_GET['libro'])) {
 
 	}
 
+	if (isset($_POST['ejemplar'])) {
+
+		$instancia->prestarEjemplarControl();
+
+	}
+
 
 
 }
@@ -634,3 +725,9 @@ if (isset($_GET['libro'])) {
 ?>
 
 <script src="<?=PUBLIC_PATH?>js/biblioteca/funcionesBiblioteca.js"></script>
+<script>
+	$('#prestar_ejemplar').on('show.bs.modal', function(e) {
+		$('#prestar_ejemplar_id').val($(e.relatedTarget).data('id'));
+		$('#prestar_ejemplar_codigo').val($(e.relatedTarget).data('codigo'));
+	});
+</script>
