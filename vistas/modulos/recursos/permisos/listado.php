@@ -66,7 +66,7 @@ if (isset($_POST['buscar'])) {
         'id_nivel' => $nivel
     );
 
-    if ($perfil_log != 1 && $perfil_log != 8 && $perfil_log != 2) {
+    if ($perfil_log != 1 && $perfil_log != 8 && $perfil_log != 2 && $perfil_log != 24) {
         $datos_permiso = $instancia->mostrarPermisosLicenciasUsuarioNivelFiltroControl($datos);
     } else {
         $datos_permiso = $instancia->mostrarPermisosLicenciasUsuariosFiltroControl($datos);
