@@ -4228,7 +4228,7 @@ ORDER BY iv.id DESC;";
         $tabla = "reportes";
         $cnx = conexion::singleton_conexion();
         $cmdsql = "SELECT r.id,r.observacion,r.estado,r.fechareg,
-                    COALESCE(NULLIF(TRIM(r.descripcion), ''), NULLIF(TRIM(rp.descripcion), ''), 'SIN DESCRIPCION') AS descripcion,
+                    COALESCE(NULLIF(TRIM(r.descripcion), ''), IF(rp.observacion = 'Manteniento Preventivo', NULLIF(TRIM(rp.descripcion), ''), NULL), 'SIN DESCRIPCION') AS descripcion,
                     iv.descripcion as inventario,
                     iv.id AS id_inventario
                     FROM $tabla r
@@ -4257,7 +4257,7 @@ ORDER BY iv.id DESC;";
 
 
         $cmdsql = "SELECT r.id,r.observacion,r.estado,r.fechareg,
-                    COALESCE(NULLIF(TRIM(r.descripcion), ''), NULLIF(TRIM(rp.descripcion), ''), 'SIN DESCRIPCION') AS descripcion,
+                    COALESCE(NULLIF(TRIM(r.descripcion), ''), IF(rp.observacion = 'Manteniento Preventivo', NULLIF(TRIM(rp.descripcion), ''), NULL), 'SIN DESCRIPCION') AS descripcion,
                     iv.descripcion as inventario,
                     iv.id AS id_inventario
                     FROM $tabla r
