@@ -4228,12 +4228,13 @@ ORDER BY iv.id DESC;";
         $tabla = "reportes";
         $cnx = conexion::singleton_conexion();
         $cmdsql = "SELECT r.id,r.observacion,r.estado,r.fechareg,
-                    COALESCE(r.descripcion, 'SIN DESCRIPCION') AS descripcion, 
+                    COALESCE(NULLIF(TRIM(r.descripcion), ''), NULLIF(TRIM(rp.descripcion), ''), 'SIN DESCRIPCION') AS descripcion,
                     iv.descripcion as inventario,
                     iv.id AS id_inventario
                     FROM $tabla r
                     INNER JOIN inventario iv ON iv.id = r.id_inventario
                     LEFT JOIN reportes r2 ON r.id = r2.id_reporte
+                    LEFT JOIN reportes rp ON rp.id = r.id_reporte
                     WHERE ((r.estado = 6 AND r2.id_reporte IS NULL) OR r.estado = 3)
                     ORDER BY r.id DESC
                     LIMIT 50;";
@@ -4256,14 +4257,15 @@ ORDER BY iv.id DESC;";
 
 
         $cmdsql = "SELECT r.id,r.observacion,r.estado,r.fechareg,
-                    COALESCE(r.descripcion, 'SIN DESCRIPCION') AS descripcion, 
+                    COALESCE(NULLIF(TRIM(r.descripcion), ''), NULLIF(TRIM(rp.descripcion), ''), 'SIN DESCRIPCION') AS descripcion,
                     iv.descripcion as inventario,
                     iv.id AS id_inventario
                     FROM $tabla r
                     INNER JOIN inventario iv ON iv.id = r.id_inventario
                     LEFT JOIN reportes r2 ON r.id = r2.id_reporte
+                    LEFT JOIN reportes rp ON rp.id = r.id_reporte
                     WHERE ((r.estado = 6 AND r2.id_reporte IS NULL) OR r.estado = 3)
-                    $anio 
+                    $anio
                     $categoria
                     ORDER BY r.id DESC";
         try{
